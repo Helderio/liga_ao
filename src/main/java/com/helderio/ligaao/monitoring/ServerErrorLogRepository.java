@@ -5,11 +5,17 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface ServerErrorLogRepository extends JpaRepository<ServerErrorLog, UUID> {
   List<ServerErrorLog> findByOrderByCreatedAtDesc(Pageable pageable);
   long countByCreatedAtAfter(Instant after);
+
+  @Modifying
+  @Query("delete from ServerErrorLog l where l.createdAt < :before")
+  int deleteByCreatedAtBefore(Instant before);
+
 
   @Query("""
       select l.functionName as functionName, count(l) as total

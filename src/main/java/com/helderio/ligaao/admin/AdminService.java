@@ -51,7 +51,7 @@ public class AdminService {
     var station = stations.findById(id)
         .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "station_not_found", "Posto não encontrado."));
     station.setStatus(request.status());
-    return toAdminStationDto(station);
+    return toAdminStationDto(stations.save(station));
   }
 
   @Transactional(readOnly = true)
@@ -63,6 +63,9 @@ public class AdminService {
   public void updateManagerRequest(UUID id, UpdateManagerRequestStatusRequest request) {
     var managerRequest = managerRequests.findById(id)
         .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "request_not_found", "Pedido não encontrado."));
+    if (managerRequest.getStatus() != RequestStatus.pending) {
+      throw new ApiException(HttpStatus.CONFLICT, "request_already_processed", "Este pedido já foi processado.");
+    }
     managerRequest.setStatus(request.status());
     if (request.status() == RequestStatus.approved) {
       if (managerRequest.getStation() == null) {
@@ -95,6 +98,15 @@ public class AdminService {
   @Transactional
   public void removeRole(UUID userId, Role role) {
     preventSelfRoleChange(userId);
+    if (!users.existsById(userId)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, "user_not_found", "Utilizador não encontrado.");
+    }
+    if (!roles.existsByUserIdAndRole(userId, role)) {
+      return;
+    }
+    if (roles.countByUserId(userId) <= 1) {
+      throw new ApiException(HttpStatus.CONFLICT, "last_role", "Utilizador precisa de pelo menos uma role.");
+    }
     roles.deleteByUserIdAndRole(userId, role);
   }
 

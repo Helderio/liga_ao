@@ -1,16 +1,21 @@
 package com.helderio.ligaao.common;
 
+import com.helderio.ligaao.monitoring.ErrorLogService;
+import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
-import com.helderio.ligaao.monitoring.ErrorLogService;
-import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -36,6 +41,31 @@ public class GlobalExceptionHandler {
     }
     var error = new ApiError(Instant.now(), 400, "validation_failed", "Dados inválidos.", fields);
     return ResponseEntity.badRequest().body(error);
+  }
+
+  @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+  ResponseEntity<ApiError> handleBadRequest(Exception exception, HttpServletRequest request) {
+    logSafely(exception, request);
+    var error = new ApiError(Instant.now(), 400, "invalid_request", "Pedido inválido.", Map.of());
+    return ResponseEntity.badRequest().body(error);
+  }
+
+  @ExceptionHandler(AccessDeniedException.class)
+  ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException exception, HttpServletRequest request) {
+    var error = new ApiError(Instant.now(), 403, "forbidden", "Acesso negado.", Map.of());
+    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
+  }
+
+  @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+  ResponseEntity<ApiError> handleMethodNotAllowed(HttpRequestMethodNotSupportedException exception, HttpServletRequest request) {
+    var error = new ApiError(Instant.now(), 405, "method_not_allowed", "Método não permitido.", Map.of());
+    return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(error);
+  }
+
+  @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+  ResponseEntity<ApiError> handleUnsupportedMediaType(HttpMediaTypeNotSupportedException exception, HttpServletRequest request) {
+    var error = new ApiError(Instant.now(), 415, "unsupported_media_type", "Tipo de conteúdo não suportado.", Map.of());
+    return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(error);
   }
 
   @ExceptionHandler(Exception.class)

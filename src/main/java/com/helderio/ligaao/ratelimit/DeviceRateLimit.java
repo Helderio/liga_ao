@@ -15,16 +15,20 @@ public class DeviceRateLimit {
   @Id
   @GeneratedValue(strategy = GenerationType.UUID)
   private UUID id;
-  @Column(name = "device_id", nullable = false)
-  private String deviceId;
+  @Column(name = "rate_limit_key", nullable = false)
+  private String rateLimitKey;
+  @Column(name = "key_type", nullable = false)
+  private String keyType = "device";
   @Column(nullable = false)
   private String action;
   @Column(name = "created_at", nullable = false, insertable = false, updatable = false)
   private Instant createdAt;
 
   public UUID getId() { return id; }
-  public String getDeviceId() { return deviceId; }
-  public void setDeviceId(String deviceId) { this.deviceId = deviceId; }
+  public String getRateLimitKey() { return rateLimitKey; }
+  public void setRateLimitKey(String rateLimitKey) { this.rateLimitKey = rateLimitKey; }
+  public String getKeyType() { return keyType; }
+  public void setKeyType(String keyType) { this.keyType = keyType; }
   public String getAction() { return action; }
   public void setAction(String action) { this.action = action; }
   public Instant getCreatedAt() { return createdAt; }

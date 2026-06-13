@@ -16,14 +16,15 @@ public class RateLimitService {
   }
 
   @Transactional
-  public void checkAndRecord(String key, String action, int limit, Duration window) {
+  public void checkAndRecord(String key, String keyType, String action, int limit, Duration window) {
     var since = Instant.now().minus(window);
-    var count = repository.countByDeviceIdAndActionAndCreatedAtAfter(key, action, since);
+    var count = repository.countByRateLimitKeyAndActionAndCreatedAtAfter(key, action, since);
     if (count >= limit) {
       throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "rate_limited", "Limite de pedidos atingido.");
     }
     var item = new DeviceRateLimit();
-    item.setDeviceId(key);
+    item.setRateLimitKey(key);
+    item.setKeyType(keyType);
     item.setAction(action);
     repository.save(item);
   }

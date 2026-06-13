@@ -41,7 +41,8 @@ public class ReportService {
       throw new ApiException(HttpStatus.BAD_REQUEST, "device_required", "deviceId é obrigatório para reporte anónimo.");
     }
     var rateKey = userId.map(Object::toString).orElse(request.deviceId());
-    rateLimit.checkAndRecord(rateKey, "report", 5, Duration.ofMinutes(10));
+    var rateKeyType = userId.isPresent() ? "user" : "device";
+    rateLimit.checkAndRecord(rateKey, rateKeyType, "report", 5, Duration.ofMinutes(10));
 
     var station = stations.findById(request.stationId())
         .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "station_not_found", "Posto não encontrado."));
@@ -61,6 +62,7 @@ public class ReportService {
       if (station.getConfirmationsCount() >= 3) {
         station.setStatus(StationApproval.approved);
       }
+      stations.save(station);
     }
     return ReportMapper.toDto(reports.save(report));
   }

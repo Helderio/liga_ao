@@ -19,6 +19,10 @@ Variáveis principais:
 - `CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173`
 - `ADMIN_EMAIL=admin@ligaao.ao` e `ADMIN_PASSWORD=...` para criar/promover o primeiro admin no arranque
 
+`CORS_ALLOWED_ORIGINS` deve ser uma lista explícita de origens. Não use `*`, porque a API permite credenciais e o Spring rejeita wildcard nesse modo.
+
+`points` e `email_verified` existem no schema como campos reservados para a próxima fase. No MVP atual, o login não exige verificação de email e a gamificação ainda não incrementa pontos automaticamente.
+
 ## Executar
 
 ```bash

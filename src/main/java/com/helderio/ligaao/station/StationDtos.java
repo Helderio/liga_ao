@@ -6,6 +6,7 @@ import com.helderio.ligaao.common.StationApproval;
 import com.helderio.ligaao.common.StationStockStatus;
 import com.helderio.ligaao.report.ReportDtos.ReportDto;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.List;
@@ -20,8 +21,8 @@ public final class StationDtos {
       @Size(max = 80) String brand,
       @Size(max = 240) String address,
       @Size(max = 80) String province,
-      double lat,
-      double lng,
+      @NotNull Double lat,
+      @NotNull Double lng,
       @Size(min = 6, max = 80) String deviceId
   ) {}
 

@@ -43,6 +43,10 @@ public class ManagerService {
 
   @Transactional
   public ManagerRequestDto createRequest(ManagerRequestCreate request) {
+    if (request.stationId() == null && (request.stationNameHint() == null || request.stationNameHint().isBlank())) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "station_reference_required",
+          "É necessário indicar stationId ou stationNameHint.");
+    }
     var entity = new StationManagerRequest();
     entity.setUser(users.findById(currentUserId()).orElseThrow());
     if (request.stationId() != null) {

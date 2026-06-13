@@ -1,6 +1,7 @@
 package com.helderio.ligaao.station;
 
 import com.helderio.ligaao.auth.CurrentUser;
+import com.helderio.ligaao.common.AngolaProvinces;
 import com.helderio.ligaao.common.ApiException;
 import com.helderio.ligaao.common.FuelType;
 import com.helderio.ligaao.common.GeoUtils;
@@ -65,13 +66,14 @@ public class StationService {
       throw new ApiException(HttpStatus.BAD_REQUEST, "device_required", "deviceId é obrigatório para submissão anónima.");
     }
     var rateKey = userId.map(UUID::toString).orElse(request.deviceId());
-    rateLimit.checkAndRecord(rateKey, "station_submit", 1, Duration.ofHours(1));
+    var rateKeyType = userId.isPresent() ? "user" : "device";
+    rateLimit.checkAndRecord(rateKey, rateKeyType, "station_submit", 1, Duration.ofHours(1));
 
     var station = new Station();
     station.setName(request.name());
     station.setBrand(request.brand());
     station.setAddress(request.address());
-    station.setProvince(request.province() == null || request.province().isBlank() ? "Luanda" : request.province());
+    station.setProvince(AngolaProvinces.normalizeOrThrow(request.province()));
     station.setLat(request.lat());
     station.setLng(request.lng());
     station.setStatus(StationApproval.pending);

@@ -26,8 +26,13 @@ services:
         sync: false
       - key: ADMIN_DISPLAY_NAME
         value: "Administrador Liga AO"
+      - key: FLYWAY_ENABLED
+        value: "true"
+      - key: FLYWAY_BASELINE_ON_MIGRATE
+        value: "true"
       - key: JAVA_OPTS
         value: "-XX:MaxRAMPercentage=75.0"
+
 
 databases:
   - name: liga-ao-db
