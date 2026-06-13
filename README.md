@@ -71,3 +71,4 @@ https://seu-frontend.vercel.app,http://localhost:5173
 ```
 
 A aplicação aceita tanto `DB_URL` no formato JDBC quanto `DATABASE_URL` no formato do Render (`postgresql://user:password@host:port/database`).
+# liga_ao
