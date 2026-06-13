@@ -37,7 +37,8 @@ public class RenderDatabaseUrlEnvironmentPostProcessor implements EnvironmentPos
 
   private HashMap<String, Object> parseDatabaseUrl(String databaseUrl) {
     var uri = URI.create(databaseUrl);
-    var jdbcUrl = "jdbc:postgresql://" + uri.getHost() + ":" + uri.getPort() + uri.getPath();
+    var portSuffix = uri.getPort() == -1 ? "" : ":" + uri.getPort();
+    var jdbcUrl = "jdbc:postgresql://" + uri.getHost() + portSuffix + uri.getPath();
     if (uri.getQuery() != null && !uri.getQuery().isBlank()) {
       jdbcUrl = jdbcUrl + "?" + uri.getQuery();
     }
