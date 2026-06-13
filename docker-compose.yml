@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: liga-ao-postgres
+    environment:
+      POSTGRES_DB: liga_ao
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - liga_ao_pgdata:/var/lib/postgresql/data
+
+volumes:
+  liga_ao_pgdata:

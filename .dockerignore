@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+target
+*.iml
+*.log
+.DS_Store
+node_modules
+README.md
+MIGRATION_PLAN.md
+docker-compose.yml

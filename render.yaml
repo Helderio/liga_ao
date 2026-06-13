@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: liga-ao-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: liga-ao-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRATION_MINUTES
+        value: 30
+      - key: JWT_REFRESH_EXPIRATION_DAYS
+        value: 30
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_DISPLAY_NAME
+        value: "Administrador Liga AO"
+      - key: JAVA_OPTS
+        value: "-XX:MaxRAMPercentage=75.0"
+
+databases:
+  - name: liga-ao-db
+    databaseName: liga_ao
+    user: liga_ao
+    plan: basic-256mb
